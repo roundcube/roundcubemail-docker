@@ -32,7 +32,8 @@ RUN set -ex; \
 		vendor/pear/net_smtp/examples \
 		vendor/pear/net_smtp/README.rst \
 		vendor/endroid/qrcode/tests \
-		temp/js_cache
+		temp/js_cache \
+		node_modules
 
 ### Final image
 FROM docker.io/roundcube/roundcubemail:latest-apache
