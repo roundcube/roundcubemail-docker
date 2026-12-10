@@ -1,5 +1,7 @@
 ### Temporary build container to use npm in.
-FROM docker.io/roundcube/roundcubemail:latest-apache AS builder
+# It always runs on the build host's platform: its output (PHP, CSS and JS files) works on every platform, and
+# running npm and composer under emulation is slow and crashes (e.g. composer segfaulting on linux/arm/v6).
+FROM --platform=$BUILDPLATFORM docker.io/roundcube/roundcubemail:latest-apache AS builder
 
 # install nodejs and lessc compiler
 RUN apt-get -qq update && apt-get install -y --no-install-recommends npm git
@@ -30,7 +32,8 @@ RUN set -ex; \
 		vendor/pear/net_smtp/examples \
 		vendor/pear/net_smtp/README.rst \
 		vendor/endroid/qrcode/tests \
-		temp/js_cache
+		temp/js_cache \
+		node_modules
 
 ### Final image
 FROM docker.io/roundcube/roundcubemail:latest-apache
