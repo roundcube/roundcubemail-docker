@@ -16,7 +16,7 @@ See [docker-compose-mysql.yaml](./docker-compose-mysql.yaml).
 Directly serves Roundcube webmail via HTTP and connects to a MySQL database container.
 The Roundcube sources and the database files are stored on connected volumes.
 
-## Roundcube using a PostgreSQL DB and served as a FastGGI application
+## Roundcube using a PostgreSQL DB and served as a FastCGI application
 
 See [docker-compose-fpm-bare.yaml](./docker-compose-fpm-bare.yaml)
 

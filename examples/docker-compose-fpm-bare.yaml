@@ -22,7 +22,7 @@
 #
 # NGINX:
 #
-# root /var/www/htdocs/webmail.example.org/
+# root /var/www/htdocs/webmail.example.org/;
 # location ~ ^(.+\.php)(.*)$ {
 #     fastcgi_index index.php;
 #     fastcgi_split_path_info ^(.+\.php)(.*)$;

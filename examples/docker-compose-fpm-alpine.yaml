@@ -1,16 +1,16 @@
 # This is an example of running Roundcube, PostgreSQL and Caddy in Alpine-based
 # containers and exposing the Roundcube site over HTTPS via Caddy.
 #
-# This example is based on the docker-compose-fpm.yml example but adds the
+# This example is based on the docker-compose-fpm.yaml example but adds the
 # following changes:
 #
-# * Uses Apline-based images
+# * Uses Alpine-based images
 # * SSL/TLS is used for the IMAP and SMTP servers
 # * Roundcube's document root is only mounted inside the containers
 # * Caddy exposes the Roundcube site over HTTPS with self-signed certificates
 #
 # WARNING: This is a very insecure configuration and should only be used as
-# as basic guidance for setting up a production site.
+# basic guidance for setting up a production site.
 
 
 services:
