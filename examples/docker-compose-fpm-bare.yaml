@@ -39,7 +39,7 @@ services:
     container_name: roundcubemail
     # restart: unless-stopped
     ports:
-      - 9000:9000
+      - 127.0.0.1:9000:9000
     volumes:
       # Change "/var/www/htdocs/webmail.example.org/" to wherever you want
       # the site's document root to be. Modify the web server config to match.

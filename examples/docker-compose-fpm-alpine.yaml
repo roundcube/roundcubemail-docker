@@ -18,8 +18,6 @@ services:
     image: roundcube/roundcubemail:latest-fpm-alpine
     container_name: roundcubemail
     # restart: unless-stopped
-    ports:
-      - 9000:9000
     volumes:
       - roundcube-document-root:/var/www/html/public_html/
     depends_on:
