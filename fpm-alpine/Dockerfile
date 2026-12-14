@@ -128,7 +128,7 @@ RUN set -ex; \
 	curl -o roundcubemail.tar.gz.asc -fSL https://github.com/roundcube/roundcubemail/releases/download/${ROUNDCUBEMAIL_VERSION}/roundcubemail-${ROUNDCUBEMAIL_VERSION}-complete.tar.gz.asc; \
 	export GNUPGHOME="$(mktemp -d)"; \
 	curl -fSL https://roundcube.net/download/pubkey.asc -o /tmp/pubkey.asc; \
-	LC_ALL=C.UTF-8 gpg -n --show-keys --with-fingerprint --keyid-format=long /tmp/pubkey.asc | if [ $(grep -c -o 'Key fingerprint') != 1 ]; then echo 'The key file should contain only one GPG key'; exit 1; fi; \
+	LC_ALL=C.UTF-8 gpg -n --show-keys --with-colons /tmp/pubkey.asc | if [ $(grep -c '^pub:') != 1 ]; then echo 'The key file should contain only one GPG key'; exit 1; fi; \
 	LC_ALL=C.UTF-8 gpg -n --show-keys --with-fingerprint --keyid-format=long /tmp/pubkey.asc | if [ $(grep -c -o "${ROUNDCUBEMAIL_KEYID}") != 1 ]; then echo 'The key ID should be the roundcube one'; exit 1; fi; \
 	gpg --batch --import /tmp/pubkey.asc; \
 	rm /tmp/pubkey.asc; \
