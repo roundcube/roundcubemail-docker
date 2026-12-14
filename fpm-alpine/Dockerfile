@@ -139,10 +139,11 @@ RUN set -ex; \
 	rm -r "$GNUPGHOME" roundcubemail.tar.gz.asc roundcubemail.tar.gz; \
 	rm -rf /usr/src/roundcubemail/installer; \
 	chown -R www-data:www-data /usr/src/roundcubemail/logs; \
-# Create the config dir
-	mkdir -p /var/roundcube/config /var/roundcube/enigma; \
-	chown -R www-data:www-data /var/roundcube; \
-	chmod +t /var/roundcube
+# Create the config dir (read-only for www-data) and the data dirs (writable by www-data)
+	install -d /var/roundcube/config; \
+	install -d -o www-data -g www-data /var/roundcube/db; \
+# GnuPG warns about a homedir that is accessible by others
+	install -d -o www-data -g www-data -m 0700 /var/roundcube/enigma
 
 ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["php-fpm"]

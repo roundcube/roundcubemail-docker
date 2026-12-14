@@ -86,6 +86,7 @@ Not running any process as root disables a few features that require to install 
 
 * To specify a maximum upload filesize, write the required php configuration options into a file and bind-mount that to `/usr/local/etc/php/conf.d/$filename`. See `examples/docker-compose-nonroot.yaml` and `examples/nonroot-custom-php-config.ini` for an example.
 * To install additionall aspell dictionaries you will have to build your own container image on top of ours and install them during the build.
+* All processes run as user `www-data` (uid 33 in the Debian-based images, uid 82 in the Alpine-based image), which must be able to write to `/var/roundcube/db` and `/var/roundcube/enigma`. The image prepares both directories, and named volumes mounted there inherit their ownership. For bind mounts, or if you point `ROUNDCUBEMAIL_DB_DIR` to another directory, make sure that directory is writable by that uid (e.g. `chown 33:33 ./db/sqlite`).
 
 ## Persistent data
 
