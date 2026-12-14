@@ -30,6 +30,35 @@ run_entrypoint_tasks() {
     shopt -u nullglob
 }
 
+# ROUNDCUBEMAIL_DB_HOST may be a name, an IPv4 or IPv6 address, optionally with ":port";
+# an IPv6 address may be given with or without brackets ("[addr]:port" to add a port).
+# Sets DB_HOST_ADDR for wait_for_db and DB_HOST_DSN (IPv6 in brackets) for the DSN.
+split_db_host() {
+    DB_HOST_ADDR="$ROUNDCUBEMAIL_DB_HOST"
+    if [[ "$DB_HOST_ADDR" =~ ^\[(.+)\](:([0-9]+))?$ ]]; then
+        DB_HOST_ADDR="${BASH_REMATCH[1]}"
+        ROUNDCUBEMAIL_DB_PORT="${BASH_REMATCH[3]:-$ROUNDCUBEMAIL_DB_PORT}"
+    elif [[ "$DB_HOST_ADDR" =~ ^([^:]+):([0-9]+)$ ]]; then
+        DB_HOST_ADDR="${BASH_REMATCH[1]}"
+        ROUNDCUBEMAIL_DB_PORT="${BASH_REMATCH[2]}"
+    fi
+    DB_HOST_DSN="$DB_HOST_ADDR"
+    if [[ "$DB_HOST_ADDR" == *:* ]]; then
+        DB_HOST_DSN="[$DB_HOST_ADDR]"
+    fi
+}
+
+wait_for_db() {
+    if [[ "$DB_HOST_ADDR" == *:* ]]; then
+        # wait-for-it.sh splits every argument containing ":", even --host=, also when it re-runs
+        # itself to apply -t; so give it -h/-p with -t 0 and apply the timeout from here.
+        timeout 30 /wait-for-it.sh -h "$DB_HOST_ADDR" -p "$ROUNDCUBEMAIL_DB_PORT" -t 0 \
+            || echo >&2 "wait-for-it.sh: timeout occurred after waiting 30 seconds for [$DB_HOST_ADDR]:$ROUNDCUBEMAIL_DB_PORT"
+    else
+        /wait-for-it.sh "$DB_HOST_ADDR:$ROUNDCUBEMAIL_DB_PORT" -t 30
+    fi
+}
+
 if  [[ "$1" == apache2* || "$1" == php-fpm || "$1" == bin* ]]; then
   run_entrypoint_tasks pre "$@"
 
@@ -78,8 +107,9 @@ if  [[ "$1" == apache2* || "$1" == php-fpm || "$1" == bin* ]]; then
       : "${ROUNDCUBEMAIL_DSNW:=${ROUNDCUBEMAIL_DB_TYPE}://${ROUNDCUBEMAIL_DB_USER}:${ROUNDCUBEMAIL_DB_PASSWORD}@${ROUNDCUBEMAIL_DB_HOST}/${ROUNDCUBEMAIL_DB_NAME}}"
       # DO NOT USE wait-for-it.sh
     else
-      : "${ROUNDCUBEMAIL_DSNW:=${ROUNDCUBEMAIL_DB_TYPE}://${ROUNDCUBEMAIL_DB_USER}:${ROUNDCUBEMAIL_DB_PASSWORD}@${ROUNDCUBEMAIL_DB_HOST}:${ROUNDCUBEMAIL_DB_PORT}/${ROUNDCUBEMAIL_DB_NAME}}"
-      /wait-for-it.sh ${ROUNDCUBEMAIL_DB_HOST}:${ROUNDCUBEMAIL_DB_PORT} -t 30
+      split_db_host
+      : "${ROUNDCUBEMAIL_DSNW:=${ROUNDCUBEMAIL_DB_TYPE}://${ROUNDCUBEMAIL_DB_USER}:${ROUNDCUBEMAIL_DB_PASSWORD}@${DB_HOST_DSN}:${ROUNDCUBEMAIL_DB_PORT}/${ROUNDCUBEMAIL_DB_NAME}}"
+      wait_for_db
     fi
   elif [ ! -z "${!MYSQL_ENV_MYSQL_*}" ] || [ "$ROUNDCUBEMAIL_DB_TYPE" == "mysql" ]; then
     : "${ROUNDCUBEMAIL_DB_TYPE:=mysql}"
@@ -96,8 +126,9 @@ if  [[ "$1" == apache2* || "$1" == php-fpm || "$1" == bin* ]]; then
       : "${ROUNDCUBEMAIL_DSNW:=${ROUNDCUBEMAIL_DB_TYPE}://${ROUNDCUBEMAIL_DB_USER}:${ROUNDCUBEMAIL_DB_PASSWORD}@${ROUNDCUBEMAIL_DB_HOST}/${ROUNDCUBEMAIL_DB_NAME}}"
       # DO NOT USE wait-for-it.sh
     else
-      : "${ROUNDCUBEMAIL_DSNW:=${ROUNDCUBEMAIL_DB_TYPE}://${ROUNDCUBEMAIL_DB_USER}:${ROUNDCUBEMAIL_DB_PASSWORD}@${ROUNDCUBEMAIL_DB_HOST}:${ROUNDCUBEMAIL_DB_PORT}/${ROUNDCUBEMAIL_DB_NAME}}"
-      /wait-for-it.sh ${ROUNDCUBEMAIL_DB_HOST}:${ROUNDCUBEMAIL_DB_PORT} -t 30
+      split_db_host
+      : "${ROUNDCUBEMAIL_DSNW:=${ROUNDCUBEMAIL_DB_TYPE}://${ROUNDCUBEMAIL_DB_USER}:${ROUNDCUBEMAIL_DB_PASSWORD}@${DB_HOST_DSN}:${ROUNDCUBEMAIL_DB_PORT}/${ROUNDCUBEMAIL_DB_NAME}}"
+      wait_for_db
     fi
   else
     # use local SQLite DB in /var/roundcube/db
